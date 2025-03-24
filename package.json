@@ -1,0 +1,11 @@
+{
+  "name": "lottery_fetcher",
+  "version": "0.1.0",
+  "description": "Just a small project to fetch games from Brazil's Federal Lottery",
+  "author": "Kainã Terto",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": {
+    "node": "20"
+  }
+}
