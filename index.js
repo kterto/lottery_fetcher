@@ -1,7 +1,5 @@
 const fs = require("fs").promises;
 
-const _megaUrl =
-  "https://servicebus2.caixa.gov.br/portaldeloterias/api/megasena";
 // const _initialPrizeDrawNumber = 282;
 // https://servicebus2.caixa.gov.br/portaldeloterias/api/quina
 // https://servicebus2.caixa.gov.br/portaldeloterias/api/megasena
@@ -14,11 +12,44 @@ const _megaUrl =
 // https://servicebus2.caixa.gov.br/portaldeloterias/api/loteca
 // https://servicebus2.caixa.gov.br/portaldeloterias/api/supersete
 
-const getPrizeDraw = async (number) => {
+const _megaUrl =
+  "https://servicebus2.caixa.gov.br/portaldeloterias/api/megasena";
+const _quinaUrl = "https://servicebus2.caixa.gov.br/portaldeloterias/api/quina";
+const _duplaSenaUrl =
+  "https://servicebus2.caixa.gov.br/portaldeloterias/api/duplasena";
+const _lotofacilUrl =
+  "https://servicebus2.caixa.gov.br/portaldeloterias/api/lotofacil";
+const _lotomaniaUrl =
+  "https://servicebus2.caixa.gov.br/portaldeloterias/api/lotomania";
+const _diaDeSorteUrl =
+  "https://servicebus2.caixa.gov.br/portaldeloterias/api/diadesorte";
+const _timeManiaUrl =
+  "https://servicebus2.caixa.gov.br/portaldeloterias/api/timemania";
+const _federalUrl =
+  "https://servicebus2.caixa.gov.br/portaldeloterias/api/federal";
+const _lotecaUrl =
+  "https://servicebus2.caixa.gov.br/portaldeloterias/api/loteca";
+const _superSeteUrl =
+  "https://servicebus2.caixa.gov.br/portaldeloterias/api/supersete";
+
+const prizes = {
+  mega: { url: _megaUrl, name: "mega" },
+  quina: { url: _quinaUrl, name: "quina" },
+  duplaSena: { url: _duplaSenaUrl, name: "duplaSena" },
+  lotofacil: { url: _lotofacilUrl, name: "lotofacil" },
+  lotomania: { url: _lotomaniaUrl, name: "lotomania" },
+  diaDeSorte: { url: _diaDeSorteUrl, name: "diaDeSorte" },
+  timeMania: { url: _timeManiaUrl, name: "timeMania" },
+  federal: { url: _federalUrl, name: "federal" },
+  loteca: { url: _lotecaUrl, name: "loteca" },
+  superSete: { url: _superSeteUrl, name: "superSete" },
+};
+
+const getPrizeDraw = async (number, url = prizes.mega.url) => {
   try {
-    let url = _megaUrl;
-    if (number) url = `${_megaUrl}/${number}`;
-    const response = await fetch(url, {
+    let _url = url;
+    if (number) _url = `${url}/${number}`;
+    const response = await fetch(_url, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
@@ -41,9 +72,19 @@ const getPrizeDraw = async (number) => {
   }
 };
 
-const fetchAllDraws = async () => {
+const nameFile = (prize, currentNumber, initialNumber) => {
+  if (!prize) {
+    return `mega_1_to_${currentNumber}.json`;
+  }
+
+  return initialNumber
+    ? `${prize.name}_${initialNumber}_to_${currentNumber}.json`
+    : `${prize.name}_1_to_${currentNumber}.json`;
+};
+
+const fetchAllDraws = async (prize, initialNumber) => {
   try {
-    const currentData = await getPrizeDraw();
+    const currentData = await getPrizeDraw(null, prize.url);
     if (!currentData) {
       throw new Error("Failed to get current draw number");
     }
@@ -52,17 +93,30 @@ const fetchAllDraws = async () => {
 
     const allDraws = [];
 
-    for (let i = 1; i <= currentNumber; i++) {
-      console.log(`Fetching draw ${i} of ${currentNumber}`);
-      const drawData = await getPrizeDraw(i);
+    const filename = nameFile(
+      prize || prizes.mega,
+      currentNumber,
+      initialNumber
+    );
+
+    console.log(
+      `Fetching draws for ${prize.name} from ${
+        initialNumber ?? 1
+      } to ${currentNumber} and saving to ${filename}`
+    );
+
+    for (let i = initialNumber ?? 1; i <= currentNumber; i++) {
+      console.log(`Fetching ${prize.name}, draw ${i} of ${currentNumber}`);
+      const drawData = await getPrizeDraw(i, prize.url);
       if (drawData) {
         allDraws.push(drawData);
       }
     }
 
-    const filename = `mega_1_to_${currentNumber}.json`;
-
-    await fs.writeFile(filename, JSON.stringify(allDraws, null, 2));
+    await fs.writeFile(
+      `outputs/${filename}`,
+      JSON.stringify(allDraws, null, 2)
+    );
     console.log(`Successfully saved ${allDraws.length} draws to ${filename}`);
 
     return allDraws;
@@ -71,4 +125,4 @@ const fetchAllDraws = async () => {
   }
 };
 
-fetchAllDraws();
+fetchAllDraws(prizes.lotofacil, 3463);
