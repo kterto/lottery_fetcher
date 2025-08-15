@@ -1,3 +1,5 @@
+const { default: syncDb } = require("./sync_db");
+
 const fs = require("fs").promises;
 
 // const _initialPrizeDrawNumber = 282;
@@ -125,4 +127,7 @@ const fetchAllDraws = async (prize, initialNumber) => {
   }
 };
 
-fetchAllDraws(prizes.lotofacil, 3463);
+// fetchAllDraws(prizes.lotofacil, 3463);
+syncDb()
+  .then(() => console.log("Database sync completed successfully"))
+  .catch((error) => console.error("Error in syncDb:", error));

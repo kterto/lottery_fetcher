@@ -7,5 +7,15 @@
   "license": "UNLICENSED",
   "engines": {
     "node": "20"
+  },
+  "scripts": {
+    "sync": "node --env-file=.env ./index.js",
+    "update-lottery-data": "supabase functions update update-lottery-data --project-id iwgojpqgvnhysrhioisq --file supabase/functions/update-lottery-data/index.ts"
+  },
+  "devDependencies": {
+    "supabase": "^2.34.3"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.55.0"
   }
 }
